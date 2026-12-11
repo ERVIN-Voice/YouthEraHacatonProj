@@ -1,27 +1,29 @@
 export type Language = 'ru' | 'kk';
 
-export const LANGUAGE_STORAGE_KEY = 'qadam.language.v1';
-export const ACTION_COUNT_STORAGE_KEY = 'qadam.self-reported-actions.v1';
+export const LANGUAGE_STORAGE_KEY = 'qadam.language.v2';
+export const ACTION_COUNT_STORAGE_KEY = 'qadam.local-actions.v2';
 
-export const CHOICE_TO_PATHWAY = {
-  compare: 'analyst',
-  inspect: 'instrumentation',
-  coordinate: 'safety',
-} as const;
+export type InterestId = 'build' | 'digital' | 'science' | 'create' | 'communicate' | 'move';
 
-export type ChoiceId = keyof typeof CHOICE_TO_PATHWAY;
-export type PathwayId = (typeof CHOICE_TO_PATHWAY)[ChoiceId];
+export type TaggedOpportunity = {
+  tags: InterestId[];
+  featured?: boolean;
+};
 
-/** The mini-task is a preference prompt, not an aptitude test or diagnosis. */
-export function pathwayForChoice(choice: string): PathwayId | null {
-  if (!Object.hasOwn(CHOICE_TO_PATHWAY, choice)) return null;
-  return CHOICE_TO_PATHWAY[choice as ChoiceId];
+/** Empty selection means 'show the complete local catalog'. */
+export function filterOpportunities<T extends TaggedOpportunity>(
+  opportunities: T[],
+  interests: InterestId[],
+): T[] {
+  if (interests.length === 0) return opportunities;
+  const selected = new Set(interests);
+  return opportunities.filter((opportunity) => opportunity.featured || opportunity.tags.some((tag) => selected.has(tag)));
 }
 
-/**
- * Stored activity is a local, self-reported demo counter. It is never uploaded.
- * Be defensive about stale, edited, or malformed browser storage.
- */
+export function toggleInterest(interests: InterestId[], id: InterestId): InterestId[] {
+  return interests.includes(id) ? interests.filter((interest) => interest !== id) : [...interests, id];
+}
+
 export function sanitizeActionCount(value: unknown): number {
   const parsed = typeof value === 'number' ? value : Number(value);
   if (!Number.isSafeInteger(parsed) || parsed < 0) return 0;
@@ -39,12 +41,4 @@ export function readActionCount(raw: string | null): number {
 
 export function addActionCount(count: number): number {
   return Math.min(sanitizeActionCount(count) + 1, 1_000_000);
-}
-
-/** Returns null until a real pilot has a non-zero sample size. */
-export function selfReportedActionRate(actions: number, participants: number): number | null {
-  const n = sanitizeActionCount(participants);
-  if (n === 0) return null;
-  const done = Math.min(sanitizeActionCount(actions), n);
-  return Math.round((done / n) * 100);
 }

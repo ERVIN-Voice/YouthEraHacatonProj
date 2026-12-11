@@ -1,9 +1,9 @@
 {
-  "name": "qadam-shakhtinsk",
+  "name": "qadam-karaganda",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Offline-first bilingual career-exploration MVP for school students in Shakhtinsk.",
+  "description": "Offline-first bilingual local opportunity navigator for school students in Karaganda.",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",

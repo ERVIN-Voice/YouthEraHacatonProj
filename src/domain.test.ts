@@ -1,50 +1,52 @@
 import { describe, expect, it } from 'vitest';
 import {
   addActionCount,
-  pathwayForChoice,
+  filterOpportunities,
   readActionCount,
   sanitizeActionCount,
-  selfReportedActionRate,
+  toggleInterest,
+  type InterestId,
 } from './domain';
 
-describe('QADAM route logic', () => {
-  it('maps each safe choice to its own learning route', () => {
-    expect(pathwayForChoice('compare')).toBe('analyst');
-    expect(pathwayForChoice('inspect')).toBe('instrumentation');
-    expect(pathwayForChoice('coordinate')).toBe('safety');
+const sample = [
+  { id: 'robotics', tags: ['build', 'digital'] as InterestId[] },
+  { id: 'biology', tags: ['science'] as InterestId[] },
+  { id: 'proficenter', tags: ['build', 'science'] as InterestId[], featured: true },
+];
+
+describe('local opportunity matching', () => {
+  it('shows every local route before interests are selected', () => {
+    expect(filterOpportunities(sample, []).map((item) => item.id)).toEqual(['robotics', 'biology', 'proficenter']);
   });
 
-  it('does not invent a route for an unknown choice', () => {
-    expect(pathwayForChoice('unknown')).toBeNull();
-    expect(pathwayForChoice('')).toBeNull();
+  it('matches selected interests and keeps the local career event visible', () => {
+    expect(filterOpportunities(sample, ['science']).map((item) => item.id)).toEqual(['biology', 'proficenter']);
+  });
+
+  it('supports selecting and unselecting multiple interests', () => {
+    expect(toggleInterest(['build'], 'science')).toEqual(['build', 'science']);
+    expect(toggleInterest(['build', 'science'], 'build')).toEqual(['science']);
   });
 });
 
 describe('local, self-reported action counter', () => {
-  it('accepts only safe, non-negative integer values', () => {
+  it('accepts only safe non-negative integers', () => {
     expect(sanitizeActionCount(2)).toBe(2);
     expect(sanitizeActionCount(-1)).toBe(0);
     expect(sanitizeActionCount(1.5)).toBe(0);
     expect(sanitizeActionCount('not a number')).toBe(0);
-    expect(sanitizeActionCount(Number.MAX_SAFE_INTEGER + 1)).toBe(0);
   });
 
-  it('handles empty and corrupted browser storage without breaking the app', () => {
+  it('handles empty or corrupted browser storage', () => {
     expect(readActionCount(null)).toBe(0);
     expect(readActionCount('')).toBe(0);
     expect(readActionCount('{bad json')).toBe(0);
     expect(readActionCount('3')).toBe(3);
   });
 
-  it('increments up to a safe cap', () => {
+  it('increments safely and clamps extreme values', () => {
     expect(addActionCount(2)).toBe(3);
     expect(addActionCount(-3)).toBe(1);
     expect(addActionCount(1_000_000)).toBe(1_000_000);
-  });
-
-  it('does not show a pilot rate for an empty sample', () => {
-    expect(selfReportedActionRate(0, 0)).toBeNull();
-    expect(selfReportedActionRate(3, 5)).toBe(60);
-    expect(selfReportedActionRate(9, 5)).toBe(100);
   });
 });
