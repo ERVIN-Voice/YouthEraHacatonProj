@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "QADAM — карьерная мини-проба",
+  "short_name": "QADAM",
+  "description": "Билингвальная офлайн-мини-проба и безопасный первый шаг к разговору с местным специалистом.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f5ef",
+  "theme_color": "#f6f5ef",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
