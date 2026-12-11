@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "QADAM — возможности Караганды",
+  "short_name": "QADAM",
+  "description": "Двуязычный офлайн-навигатор к местным занятиям и безопасному первому шагу со взрослым.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f5ef",
+  "theme_color": "#f6f5ef",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
